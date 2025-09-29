@@ -1,0 +1,10 @@
+spring :
+  datasource:
+    url: jdbc:postgresql://localhost:5432/librarybook_db
+    username: postgres
+    password: Rohan@webkorps
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
