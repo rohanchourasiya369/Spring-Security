@@ -1,4 +1,4 @@
-package com.example.LibrarySecurity.securityTest;
+package com.example.LibrarySecurity;
 
 import com.example.LibrarySecurity.DTOs.BookDTO;
 import com.example.LibrarySecurity.repository.BookRepository;
@@ -12,14 +12,12 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class BookSecurityTesting {
+public class BookSecurityTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -53,4 +51,6 @@ public class BookSecurityTesting {
                         .content(objectMapper.writeValueAsString(sampleBook)))
                 .andExpect(status().isForbidden());
     }
+
+
 }

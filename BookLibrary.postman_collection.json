@@ -1,0 +1,488 @@
+{
+	"info": {
+		"_postman_id": "85b49c26-40e5-4a80-9404-b20d6ab49950",
+		"name": "BookLibrary",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48313031",
+		"_collection_link": "https://rohan-chourasiya-9850607.postman.co/workspace/Rohan-Chourasiya's-Workspace~007703e3-0e03-45d8-8c65-b33716e9c584/collection/48313031-85b49c26-40e5-4a80-9404-b20d6ab49950?action=share&source=collection_link&creator=48313031"
+	},
+	"item": [
+		{
+			"name": "addBooks",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Check status code\r",
+							"pm.test(\"Status code is 201\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});\r",
+							"\r",
+							"// Check response has title and author\r",
+							"pm.test(\"Response has title and author\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"\r",
+							"    if (Array.isArray(jsonData)) {\r",
+							"        jsonData.forEach(book => {\r",
+							"            pm.expect(book).to.have.property(\"title\");\r",
+							"            pm.expect(book).to.have.property(\"author\");\r",
+							"        });\r",
+							"    } else if (jsonData && typeof jsonData === \"object\") {\r",
+							"        pm.expect(jsonData).to.have.property(\"title\");\r",
+							"        pm.expect(jsonData).to.have.property(\"author\");\r",
+							"    } else {\r",
+							"        pm.expect.fail(\"Response is neither array nor object\");\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"// Check each book has title (redundant but optional)\r",
+							"pm.test(\"Each book has a title\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"\r",
+							"    if (Array.isArray(jsonData)) {\r",
+							"        jsonData.forEach(book => {\r",
+							"            pm.expect(book).to.have.property(\"title\");\r",
+							"        });\r",
+							"    } else if (jsonData && typeof jsonData === \"object\") {\r",
+							"        pm.expect(jsonData).to.have.property(\"title\");\r",
+							"    } else {\r",
+							"        pm.expect.fail(\"Response is neither array nor object\");\r",
+							"    }\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "admin123",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "admin",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\": \"Kantara Chapter 1\",\r\n    \"author\": \"Rishabh Shetty\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/library/books",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"library",
+						"books"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "getBook",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Each book has a title\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"\r",
+							"    if (Array.isArray(jsonData)) {\r",
+							"        jsonData.forEach(book => {\r",
+							"            pm.expect(book).to.have.property(\"title\");\r",
+							"        });\r",
+							"    } else if (jsonData && typeof jsonData === 'object') {\r",
+							"        pm.expect(jsonData).to.have.property(\"title\");\r",
+							"    } else {\r",
+							"        pm.expect.fail(\"Response is neither array nor object\");\r",
+							"    }\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "admin123",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "admin",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\" : \"Games of Thrown\",\r\n    \"author\" : \"Gorgia Fillipian\",\r\n    \"available\":true\r\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/library/books/73",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"library",
+						"books",
+						"73"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "getAllBooks",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response is an Array\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData).to.be.an(\"array\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "member123",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "member",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\" : \"Harry Poter\",\r\n    \"author\" : \"J.K.Rolling\",\r\n    \"available\":true\r\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/library/books",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"library",
+						"books"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "deleteBook",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var createdBookId = pm.response.json().id;\r",
+							"pm.environment.set(\"bookId\", createdBookId);\r",
+							"\r",
+							"\r",
+							"\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response has deletion message\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData).to.have.property(\"message\");\r",
+							"    pm.expect(jsonData.message).to.include(\"Deleted Successfully\");\r",
+							"});\r",
+							"\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "admin",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "admin123",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\" : \"Harry Poter\",\r\n    \"author\" : \"J.K.Rolling\",\r\n    \"available\":true\r\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/library/books/74",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"library",
+						"books",
+						"74"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "updateBook",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response has updated title, author, and available\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"\r",
+							"    pm.expect(jsonData).to.have.property(\"id\");\r",
+							"    pm.expect(jsonData).to.have.property(\"title\");\r",
+							"    pm.expect(jsonData).to.have.property(\"author\");\r",
+							"    pm.expect(jsonData).to.have.property(\"available\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Book fields are updated correctly\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"\r",
+							"    pm.expect(jsonData.title).to.eql(\"Updated Spring Boot\");\r",
+							"    pm.expect(jsonData.author).to.eql(\"Rohan Chourasiya\");\r",
+							"    pm.expect(jsonData.available).to.eql(false);\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "admin123",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "admin",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": " {\r\n        \"title\": \"Vash 2\",\r\n        \"author\": \"Ajay Devgon\",\r\n        \"available\": false\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/library/books/71",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"library",
+						"books",
+						"71"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AvailableBook",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response is array or single book object with title and author\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"\r",
+							"    if (Array.isArray(jsonData)) {\r",
+							"        jsonData.forEach(book => {\r",
+							"            pm.expect(book).to.have.property(\"id\");\r",
+							"            pm.expect(book).to.have.property(\"title\");\r",
+							"            pm.expect(book).to.have.property(\"author\");\r",
+							"            pm.expect(book).to.have.property(\"available\");\r",
+							"        });\r",
+							"    } else if (jsonData && typeof jsonData === \"object\") {\r",
+							"        pm.expect(jsonData).to.have.property(\"id\");\r",
+							"        pm.expect(jsonData).to.have.property(\"title\");\r",
+							"        pm.expect(jsonData).to.have.property(\"author\");\r",
+							"        pm.expect(jsonData).to.have.property(\"available\");\r",
+							"    } else {\r",
+							"        pm.expect.fail(\"Response is neither array nor object\");\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"pm.test(\"All returned books are available\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"\r",
+							"    function checkAvailable(book) {\r",
+							"        pm.expect(book.available).to.be.true;\r",
+							"    }\r",
+							"\r",
+							"    if (Array.isArray(jsonData)) {\r",
+							"        jsonData.forEach(checkAvailable);\r",
+							"    } else if (jsonData && typeof jsonData === \"object\") {\r",
+							"        checkAvailable(jsonData);\r",
+							"    } else {\r",
+							"        pm.expect.fail(\"Response is neither array nor object\");\r",
+							"    }\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "member123",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "member",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\" : \"Games of thrones\",\r\n    \"author\" : \"Jon Snow\",\r\n    \"available\": \"false\"\r\n\r\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/library/books/available",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"library",
+						"books",
+						"available"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
