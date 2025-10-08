@@ -1,4 +1,4 @@
-package com.example.LibrarySecurity.controllerTest;
+package com.example.LibrarySecurity;
 
 import com.example.LibrarySecurity.DTOs.BookDTO;
 import com.example.LibrarySecurity.entity.Book;
@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -18,7 +18,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class BookControllerIntegrationTest {
+@Transactional // ensures DB rolls back after each test
+public class BookControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -33,32 +34,35 @@ public class BookControllerIntegrationTest {
 
     @BeforeEach
     void setup() {
-        repository.deleteAll(); // clean db
-        savedBook = repository.save(new Book("Spring Boot Guide", "Author Name", true));
+        repository.deleteAll(); // clean DB
+        // create a unique book for each test
+        savedBook = repository.save(new Book(null, "Unique Book " + System.currentTimeMillis(), "Author Test", true));
     }
 
     @Test
-    @WithMockUser(username = "admin", roles = {"ADMIN"})
-    void getAllBooks_shouldReturnOk() throws Exception {
-        mockMvc.perform(get("/library/books"))
+    void getAllBooks_asAdmin_shouldReturnOk() throws Exception {
+        mockMvc.perform(get("/library/books")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic("admin","admin123")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].title").value("Spring Boot Guide"));
+                .andExpect(jsonPath("$[0].title").value(savedBook.getTitle()));
     }
 
     @Test
-    @WithMockUser(username = "admin", roles = {"ADMIN"})
-    void addBook_shouldReturnCreated() throws Exception {
-        BookDTO dto = new BookDTO(null, "New Book", "New Author", true);
+    void addBook_asAdmin_shouldReturnCreated() throws Exception {
+        BookDTO dto = new BookDTO(null, "New Book " + System.currentTimeMillis(), "New Author", true);
+
         mockMvc.perform(post("/library/books")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic("admin","admin123"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isCreated());
     }
 
     @Test
-    @WithMockUser(username = "admin", roles = {"ADMIN"})
-    void deleteBook_shouldReturnOk() throws Exception {
-        mockMvc.perform(delete("/library/books/" + savedBook.getId()))
+    void deleteBook_asAdmin_shouldReturnOk() throws Exception {
+        // delete the exact book we just saved
+        mockMvc.perform(delete("/library/books/" + savedBook.getId())
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic("admin","admin123")))
                 .andExpect(status().isOk());
     }
 

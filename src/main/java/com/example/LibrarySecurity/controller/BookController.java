@@ -9,7 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -33,17 +36,19 @@ public class BookController {
     }
 
     @PostMapping
-    public ResponseEntity<String> addBook(@Valid @RequestBody BookDTO dto){
-        log.info("User {} is adding book: \u007Bdto.title()\u007D by \u007Bdto.author()\u007D", currentUser());
-        service.saveBook(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body("Book is Created Successfully.");
+    public ResponseEntity<BookDTO> addBook(@Valid @RequestBody BookDTO dto){
+        log.info("User {} is adding book: {} by {}", currentUser(), dto.title(), dto.author());
+        BookDTO createdBook = service.addBook(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdBook);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteBook(@PathVariable Long id) throws BookNotFoundException {
+    public ResponseEntity<Map<String, String>> deleteBook(@PathVariable Long id) throws BookNotFoundException {
         log.info("User {} deleted book with ID {}", currentUser(), id);
         service.deleteBookById(id);
-        return ResponseEntity.ok("Book is Deleted Successfully");
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Book is Deleted Successfully");
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
@@ -54,13 +59,15 @@ public class BookController {
 
     @PutMapping("/{id}")
     public ResponseEntity<BookDTO> updateBook(@Valid @RequestBody BookDTO dto, @PathVariable Long id) throws BookNotFoundException {
-        log.info("User {} updated book with ID {}: \u007Bdto.title()\u007D by \u007Bdto.author()\u007D", currentUser(), id);
-        return ResponseEntity.ok(service.updateBooks(dto, id));
+        log.info("User {} updated book with ID {}: {} by {}", currentUser(), id, dto.title(), dto.author());
+        BookDTO updatedBook = service.updateBook(dto, id);
+        return ResponseEntity.ok(updatedBook);
     }
 
     @GetMapping("/available")
-    public List<BookDTO> getAvailable() {
+    public ResponseEntity<List<BookDTO>> getAvailable() {
         log.info("User {} accessed GET /library/books/available", currentUser());
-        return service.getAvailable();
+        List<BookDTO> availableBooks = service.getAvailableBooks();
+        return ResponseEntity.ok(availableBooks);
     }
 }

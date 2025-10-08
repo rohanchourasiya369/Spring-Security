@@ -17,22 +17,23 @@ public class BookService {
         this.repository = repository;
     }
 
-    public void saveBook(BookDTO dto){
-        Book book = new Book(dto.title(), dto.author(), dto.available() != null ? dto.available() : true);
-        repository.save(book);
+    public BookDTO addBook(BookDTO dto){
+        Book book = new Book(null, dto.title(), dto.author(), dto.available() != null ? dto.available() : true);
+        Book saved = repository.save(book);
+        return mapToDTO(saved);
     }
 
     public List<BookDTO> getAllBooks(){
         return repository.findAll()
                 .stream()
-                .map(b -> new BookDTO(b.getId(), b.getTitle(), b.getAuthor(), b.getAvailable()))
+                .map(this::mapToDTO)
                 .toList();
     }
 
     public BookDTO getBookById(Long id) throws BookNotFoundException {
         Book book = repository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
-        return new BookDTO(book.getId(), book.getTitle(), book.getAuthor(), book.getAvailable());
+        return mapToDTO(book);
     }
 
     public void deleteBookById(Long id) throws BookNotFoundException {
@@ -41,26 +42,26 @@ public class BookService {
         repository.delete(book);
     }
 
-    public BookDTO updateBooks(BookDTO dto , Long id) throws BookNotFoundException {
+    public BookDTO updateBook(BookDTO dto , Long id) throws BookNotFoundException {
         Book existing = repository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
 
         existing.setTitle(dto.title());
         existing.setAuthor(dto.author());
-        if(dto.available() != null){
-            existing.setAvailable(dto.available());
-        }
+        if(dto.available() != null) existing.setAvailable(dto.available());
 
-        Book book = repository.save(existing);
-        return new BookDTO(book.getId(), book.getTitle(), book.getAuthor(), book.getAvailable());
+        Book updated = repository.save(existing);
+        return mapToDTO(updated);
     }
 
-    public List<BookDTO> getAvailable() {
+    public List<BookDTO> getAvailableBooks(){
         return repository.findByAvailableTrue()
                 .stream()
-                .map(b -> new BookDTO(b.getId(), b.getTitle(), b.getAuthor(), b.getAvailable()))
+                .map(this::mapToDTO)
                 .toList();
     }
 
-
+    private BookDTO mapToDTO(Book book){
+        return new BookDTO(book.getId(), book.getTitle(), book.getAuthor(), book.getAvailable());
+    }
 }

@@ -5,11 +5,11 @@ import jakarta.validation.constraints.Size;
 
 public record BookDTO(
         Long id,
-        @NotBlank(message = "Title Can't Blank")
-        @Size(min = 3,max = 100,message = "Title should be between in given Range.")
+        @NotBlank(message = "Title is required")
+        @Size(min = 3,max = 100,message = "The title should fall inside the specified range.")
         String title,
-        @NotBlank(message = "Author Can't Blank")
-        @Size(min = 5,max = 50,message = "Author should be between in given Range.")
+        @NotBlank(message = "Author is required")
+        @Size(min = 5,max = 50,message = "The Author should fall inside the specified range..")
         String author,
         Boolean available
 ) {}
